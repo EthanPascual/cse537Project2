@@ -29,7 +29,6 @@ class ReflexAgent(Agent):
     headers.
     """
 
-
     def getAction(self, gameState: GameState):
         """
         You do not need to change this method, but you're welcome to.
@@ -70,12 +69,29 @@ class ReflexAgent(Agent):
         # Useful information you can extract from a GameState (pacman.py)
         successorGameState = currentGameState.generatePacmanSuccessor(action)
         newPos = successorGameState.getPacmanPosition()
-        newFood = successorGameState.getFood()
+        newFoods = successorGameState.getFood()
         newGhostStates = successorGameState.getGhostStates()
         newScaredTimes = [ghostState.scaredTimer for ghostState in newGhostStates]
 
-        "*** YOUR CODE HERE ***"
-        return successorGameState.getScore()
+        score = successorGameState.getScore()
+
+        foodPositions = newFoods.asList()
+        FOOD_WEIGHT = 1 # weighting food ? 
+        POWER_WEIGHT = 5 # we must eat the ghost!
+        if len(foodPositions) > 0:
+            closestFoodDistance = min([manhattanDistance(newPos, foodPos) for foodPos in foodPositions])
+            score += FOOD_WEIGHT * (1 / closestFoodDistance) 
+
+        if len(newGhostStates) > 0:
+            ghostPositions = [ghost.getPosition() for ghost in newGhostStates]
+            minGhostDistance = min([manhattanDistance(newPos, ghostPos) for ghostPos in ghostPositions])
+
+            if max(newScaredTimes) == 0 and minGhostDistance <= 2:
+                score -= 500
+            else:
+                score += POWER_WEIGHT * sum(newScaredTimes)
+
+        return score
 
 def scoreEvaluationFunction(currentGameState: GameState):
     """
