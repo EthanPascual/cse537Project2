@@ -157,7 +157,25 @@ class MinimaxAgent(MultiAgentSearchAgent):
 class AlphaBetaAgent(MultiAgentSearchAgent):
     """
     Your minimax agent with alpha-beta pruning (question 3)
-    """
+    """ 
+    def alpha_beta(self, gamestate: GameState, alpha: float, beta: float, maximizing: bool, agent_index = 0, current_depth = 0):
+        if gamestate.getNumFood() == 0 or current_depth == self.depth:
+            return scoreEvaluationFunction(gamestate)
+    
+        legal_moves = gamestate.getLegalActions()
+        num_agents = gamestate.getNumAgents()
+
+        if agent_index == 0: # maximizing
+            value = float('-inf') # temporary value that will be replaced when min gets evaluated   
+            for action in legal_moves:
+                successor = gamestate.generateSuccessor(agent_index, action)
+                # recurse
+        else: #minimizing
+            value = float('inf') # temporary value that will be replaced when min gets evaluated
+            for action in legal_moves: #?
+                if agent_index == num_agents:
+                    # continue with agent_index = 0
+                    temp = 1        
 
     def getAction(self, gameState: GameState):
         """
