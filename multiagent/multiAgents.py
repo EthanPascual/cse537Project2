@@ -151,8 +151,54 @@ class MinimaxAgent(MultiAgentSearchAgent):
         gameState.isLose():
         Returns whether or not the game state is a losing state
         """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        def minimaxhelper(state, agentIndex, depth):
+            if depth == self.depth or state.isWin() or state.isLose():
+                return self.evaluationFunction(state), None
+            if agentIndex == 0:
+                return maxValue(state, agentIndex, depth)
+            else:
+                return minValue(state, agentIndex, depth)
+
+        
+        def maxValue(state, agentIndex, depth):
+            bestValue = float("-inf")
+            move = None
+            actions = state.getLegalActions(0)
+            if not actions:
+                return self.evaluationFunction(state), None
+            for action in actions:
+                newState = state.generateSuccessor(0, action)
+                value, _ = minimaxhelper(newState, 1, depth)
+                if value > bestValue:
+                    bestValue = value
+                    move = action
+
+            return bestValue, move
+        
+        def minValue(state, agentIndex, depth):
+            bestValue = float("inf")
+            move = None
+            actions = state.getLegalActions(agentIndex)
+            if not actions:
+                return self.evaluationFunction(state), None
+            for action in actions:
+                newState = state.generateSuccessor(agentIndex, action)
+                if agentIndex == state.getNumAgents() - 1:
+                    value, _ = minimaxhelper(newState, 0, depth+1)
+                else:
+                    value, _ = minimaxhelper(newState, agentIndex+1, depth)
+                
+                if value < bestValue:
+                    bestValue = value
+                    move = action
+
+            return bestValue, move
+                
+
+        _, move = minimaxhelper(gameState, 0, 0)
+        return move
+
+    
 
 class AlphaBetaAgent(MultiAgentSearchAgent):
     """
