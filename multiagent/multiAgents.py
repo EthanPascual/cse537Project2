@@ -76,7 +76,7 @@ class ReflexAgent(Agent):
         score = successorGameState.getScore()
 
         foodPositions = newFoods.asList()
-        FOOD_WEIGHT = 1 # weighting food ? 
+        FOOD_WEIGHT = 2 # weighting food ? 
         POWER_WEIGHT = 5 # we must eat the ghost!
         if len(foodPositions) > 0:
             closestFoodDistance = min([manhattanDistance(newPos, foodPos) for foodPos in foodPositions])
@@ -205,13 +205,15 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         if current_depth == self.depth or gamestate.isWin() or gamestate.isLose():
             return scoreEvaluationFunction(gamestate)
     
-        legal_moves = gamestate.getLegalActions()
+        legal_moves = gamestate.getLegalActions(agent_index)
         num_agents = gamestate.getNumAgents()
 
         if agent_index == 0: # maximizing
             value = float('-inf') # temporary value that will be replaced when min gets evaluated   
             for action in legal_moves:
                 successorState = gamestate.generateSuccessor(agent_index, action)
+                # set agent to 1 for the next ghost
+                score = self.alpha_beta(successorState, alpha, beta, 1, current_depth)
                 value = max(value, score)
                 alpha = max(alpha, value)
                 if alpha >= beta:
@@ -225,7 +227,7 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
                 next_agent = (agent_index + 1) % num_agents
                 next_depth = current_depth + 1 if next_agent == 0 else current_depth
    
-                score = self.alpha_beta(successorState, alpha, beta, agent_index, next_depth)
+                score = self.alpha_beta(successorState, alpha, beta, next_agent, next_depth)
                 value = min(value, score)
                 beta = min(beta, value)
                 if beta <= alpha:
@@ -240,7 +242,7 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         legal_actions = gameState.getLegalActions(0)
         for action in legal_actions:
             successor = gameState.generateSuccessor(0, action)
-            score = self.alpha_beta(successor, alpha, beta, 0, 0)
+            score = self.alpha_beta(successor, alpha, beta, 1, 0)
             if score > best_value:
                 best_action = action
                 best_value = score
