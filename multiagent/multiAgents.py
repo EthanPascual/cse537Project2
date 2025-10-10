@@ -160,7 +160,7 @@ class MinimaxAgent(MultiAgentSearchAgent):
                 return minValue(state, agentIndex, depth)
 
         
-        def maxValue(state, agentIndex, depth):
+        def maxValue(state: GameState, agentIndex, depth):
             bestValue = float("-inf")
             move = None
             actions = state.getLegalActions(0)
@@ -175,7 +175,7 @@ class MinimaxAgent(MultiAgentSearchAgent):
 
             return bestValue, move
         
-        def minValue(state, agentIndex, depth):
+        def minValue(state: GameState, agentIndex, depth):
             bestValue = float("inf")
             move = None
             actions = state.getLegalActions(agentIndex)
@@ -193,19 +193,16 @@ class MinimaxAgent(MultiAgentSearchAgent):
                     move = action
 
             return bestValue, move
-                
 
         _, move = minimaxhelper(gameState, 0, 0)
-        return move
-
-    
+        return move    
 
 class AlphaBetaAgent(MultiAgentSearchAgent):
     """
     Your minimax agent with alpha-beta pruning (question 3)
     """ 
-    def alpha_beta(self, gamestate: GameState, alpha: float, beta: float, maximizing: bool, agent_index = 0, current_depth = 0):
-        if gamestate.getNumFood() == 0 or current_depth == self.depth:
+    def alpha_beta(self, gamestate: GameState, alpha: float, beta: float, agent_index = 0, current_depth = 0):
+        if current_depth == self.depth or gamestate.isWin() or gamestate.isLose():
             return scoreEvaluationFunction(gamestate)
     
         legal_moves = gamestate.getLegalActions()
@@ -214,21 +211,43 @@ class AlphaBetaAgent(MultiAgentSearchAgent):
         if agent_index == 0: # maximizing
             value = float('-inf') # temporary value that will be replaced when min gets evaluated   
             for action in legal_moves:
-                successor = gamestate.generateSuccessor(agent_index, action)
-                # recurse
+                successorState = gamestate.generateSuccessor(agent_index, action)
+                value = max(value, score)
+                alpha = max(alpha, value)
+                if alpha >= beta:
+                    break
+            return value
         else: #minimizing
             value = float('inf') # temporary value that will be replaced when min gets evaluated
-            for action in legal_moves: #?
-                if agent_index == num_agents:
-                    # continue with agent_index = 0
-                    temp = 1        
+            for action in legal_moves: 
+                successorState = gamestate.generateSuccessor(agent_index, action)
+                # reset back to pacman if at num agents
+                next_agent = (agent_index + 1) % num_agents
+                next_depth = current_depth + 1 if next_agent == 0 else current_depth
+   
+                score = self.alpha_beta(successorState, alpha, beta, agent_index, next_depth)
+                value = min(value, score)
+                beta = min(beta, value)
+                if beta <= alpha:
+                    break
+            return value
 
     def getAction(self, gameState: GameState):
-        """
-        Returns the minimax action using self.depth and self.evaluationFunction
-        """
-        "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        alpha = float("-inf")
+        beta = float("inf")
+        best_value, best_action = float("-inf"), None
+
+        legal_actions = gameState.getLegalActions(0)
+        for action in legal_actions:
+            successor = gameState.generateSuccessor(0, action)
+            score = self.alpha_beta(successor, alpha, beta, 0, 0)
+            if score > best_value:
+                best_action = action
+                best_value = score
+        
+            alpha = max(alpha, best_value)
+        
+        return best_action
 
 class ExpectimaxAgent(MultiAgentSearchAgent):
     """
